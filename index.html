@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zen Noggin — Financial Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --white:#FFFFFF;
+  --off:#F6FAF8;
+  --ink:#0A1A14;
+  --ink-mid:#2C4A3A;
+  --ink-light:#5A7A6A;
+  --ink-dim:#9AB5A8;
+  --rule:#D8EAE2;
+  --teal:#0F7A5A;--teal-light:#E6F5EF;--teal-mid:#1A9E72;--teal-bright:#22C590;
+  --blue:#1A4A7A;--blue-light:#E6EEF8;--blue-mid:#2563B0;
+  --green:#2D7A4A;--green-light:#E8F5EE;
+  --serif:'Cormorant',Georgia,serif;
+  --sans:'DM Sans',sans-serif;
+}
+
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--sans);background:var(--white);color:var(--ink);line-height:1.6;overflow-x:hidden}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:1.25rem 3rem;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:all 0.4s ease;
+}
+nav.scrolled{background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--rule);padding:0.875rem 3rem}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-mark{width:36px;height:36px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:18px;color:white;font-weight:400}
+.nav-name{font-family:var(--serif);font-size:20px;font-weight:400;color:var(--ink);letter-spacing:-0.01em}
+.nav-name span{font-style:italic;color:var(--teal)}
+.nav-links{display:flex;align-items:center;gap:2rem}
+.nav-link{font-size:13px;font-weight:400;color:var(--ink-light);text-decoration:none;transition:color 0.2s}
+.nav-link:hover{color:var(--teal)}
+.nav-cta{padding:9px 20px;border-radius:6px;background:var(--teal);color:white;font-size:13px;font-weight:500;text-decoration:none;transition:all 0.2s;font-family:var(--sans)}
+.nav-cta:hover{background:var(--ink);color:white}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  padding:8rem 3rem 5rem;
+  position:relative;
+  overflow:hidden;
+  background:var(--white);
+}
+/* Subtle geometric background */
+.hero::before{
+  content:'';position:absolute;
+  top:-20%;right:-10%;
+  width:70vw;height:70vw;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(15,122,90,0.05) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;
+  bottom:-10%;left:-5%;
+  width:40vw;height:40vw;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(26,74,122,0.04) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;position:relative;z-index:1}
+.hero-left{}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--teal);margin-bottom:1.75rem}
+.hero-eyebrow::before{content:'';width:24px;height:1px;background:var(--teal)}
+.hero-title{
+  font-family:var(--serif);
+  font-size:clamp(52px,6vw,80px);
+  font-weight:300;
+  line-height:1.0;
+  color:var(--ink);
+  letter-spacing:-0.02em;
+  margin-bottom:1.5rem;
+}
+.hero-title em{font-style:italic;color:var(--teal)}
+.hero-title strong{font-weight:400}
+.hero-sub{
+  font-size:16px;font-weight:300;
+  color:var(--ink-light);
+  line-height:1.8;
+  max-width:420px;
+  margin-bottom:2.5rem;
+}
+.hero-actions{display:flex;align-items:center;gap:1.25rem}
+.btn-primary{
+  padding:14px 28px;border-radius:7px;
+  background:var(--teal);color:white;
+  font-size:14px;font-weight:500;
+  text-decoration:none;font-family:var(--sans);
+  transition:all 0.25s;display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary:hover{background:var(--ink);transform:translateY(-1px)}
+.btn-ghost{
+  font-size:14px;font-weight:400;color:var(--ink-mid);
+  text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+  transition:color 0.2s;
+}
+.btn-ghost:hover{color:var(--teal)}
+.btn-ghost::after{content:'→';transition:transform 0.2s}
+.btn-ghost:hover::after{transform:translateX(4px)}
+
+/* HERO STATS */
+.hero-stats{display:flex;gap:2.5rem;margin-top:3rem;padding-top:2.5rem;border-top:1px solid var(--rule)}
+.hero-stat-num{font-family:var(--serif);font-size:36px;font-weight:300;color:var(--teal);line-height:1}
+.hero-stat-label{font-size:12px;color:var(--ink-dim);margin-top:4px;line-height:1.4}
+
+/* HERO RIGHT — floating card */
+.hero-right{position:relative}
+.hero-card{
+  background:var(--white);
+  border-radius:20px;
+  border:1px solid var(--rule);
+  padding:2rem;
+  box-shadow:0 20px 60px rgba(15,122,90,0.08),0 4px 16px rgba(0,0,0,0.04);
+  position:relative;
+}
+.hero-card::before{
+  content:'';position:absolute;top:0;left:2rem;right:2rem;height:2px;
+  background:linear-gradient(to right,var(--teal),var(--blue-mid));
+  border-radius:0 0 2px 2px;
+}
+.hc-label{font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:1.25rem}
+.hc-service-list{display:flex;flex-direction:column;gap:0}
+.hc-service{
+  display:flex;align-items:center;gap:12px;
+  padding:0.875rem 0;
+  border-bottom:1px solid var(--rule);
+  cursor:pointer;transition:all 0.2s;
+}
+.hc-service:last-child{border-bottom:none}
+.hc-service:hover{padding-left:6px}
+.hc-service.active{padding-left:6px}
+.hc-svc-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--rule);flex-shrink:0;
+  transition:all 0.3s;
+}
+.hc-service.active .hc-svc-dot{background:var(--teal);box-shadow:0 0 0 3px rgba(15,122,90,0.15)}
+.hc-svc-name{font-size:14px;font-weight:400;color:var(--ink-mid);transition:color 0.2s}
+.hc-service.active .hc-svc-name{color:var(--ink);font-weight:500}
+.hc-svc-arrow{margin-left:auto;font-size:12px;color:var(--ink-dim);opacity:0;transition:all 0.2s;transform:translateX(-4px)}
+.hc-service.active .hc-svc-arrow{opacity:1;color:var(--teal);transform:translateX(0)}
+.hc-service:hover .hc-svc-arrow{opacity:0.5;transform:translateX(0)}
+
+/* FLOATING ACCENT */
+.hero-accent{
+  position:absolute;
+  bottom:-2rem;right:-2rem;
+  width:120px;height:120px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--teal-light),var(--blue-light));
+  opacity:0.6;
+  z-index:-1;
+}
+
+/* ── SERVICES SECTION ── */
+.services{
+  padding:7rem 3rem;
+  background:var(--off);
+  position:relative;
+}
+.services::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(to right,transparent,var(--rule),transparent);
+}
+.section-inner{max-width:1200px;margin:0 auto}
+.section-eyebrow{font-size:11px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--teal);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.section-eyebrow::before{content:'';width:24px;height:1px;background:var(--teal)}
+.section-title{font-family:var(--serif);font-size:clamp(36px,4vw,52px);font-weight:300;color:var(--ink);line-height:1.1;letter-spacing:-0.02em;margin-bottom:1rem}
+.section-title em{font-style:italic;color:var(--teal)}
+.section-sub{font-size:15px;font-weight:300;color:var(--ink-light);line-height:1.8;max-width:500px;margin-bottom:4rem}
+
+/* SERVICE SWITCHER */
+.svc-switcher{display:grid;grid-template-columns:280px 1fr;gap:0;border:1px solid var(--rule);border-radius:16px;overflow:hidden;background:var(--white);box-shadow:0 8px 40px rgba(0,0,0,0.06)}
+.svc-nav{border-right:1px solid var(--rule);background:var(--off)}
+.svc-nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:1.125rem 1.5rem;
+  border-left:3px solid transparent;
+  cursor:pointer;transition:all 0.2s;
+  border-bottom:1px solid var(--rule);
+  font-size:13px;font-weight:400;color:var(--ink-light);
+}
+.svc-nav-item:last-child{border-bottom:none}
+.svc-nav-item:hover{background:var(--white);color:var(--ink)}
+.svc-nav-item.active{background:var(--white);border-left-color:var(--teal);color:var(--ink);font-weight:500}
+.svc-nav-dot{width:6px;height:6px;border-radius:50%;background:var(--rule);flex-shrink:0;transition:background 0.2s}
+.svc-nav-item.active .svc-nav-dot{background:var(--teal)}
+.svc-panel{padding:2.5rem;display:none}
+.svc-panel.active{display:block}
+.svc-panel-tag{font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal);margin-bottom:1rem}
+.svc-panel-title{font-family:var(--serif);font-size:32px;font-weight:300;color:var(--ink);letter-spacing:-0.01em;line-height:1.1;margin-bottom:1rem}
+.svc-panel-desc{font-size:14px;color:var(--ink-light);line-height:1.8;margin-bottom:1.75rem;max-width:480px}
+.svc-sub-label{font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:0.875rem}
+.svc-sub-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.svc-sub-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-mid)}
+.svc-sub-item::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--teal);flex-shrink:0}
+.svc-cta{display:inline-flex;align-items:center;gap:6px;margin-top:1.5rem;font-size:13px;font-weight:500;color:var(--teal);text-decoration:none;transition:gap 0.2s}
+.svc-cta:hover{gap:10px}
+
+/* ── HOW IT WORKS ── */
+.how{padding:7rem 3rem;background:var(--white)}
+.how-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:3.5rem;position:relative}
+.how-grid::before{
+  content:'';position:absolute;
+  top:32px;left:10%;right:10%;height:1px;
+  background:linear-gradient(to right,var(--rule),var(--teal-light),var(--rule));
+  z-index:0;
+}
+.how-step{text-align:center;padding:0 1rem;position:relative;z-index:1}
+.how-step-num{
+  width:64px;height:64px;border-radius:50%;
+  border:1px solid var(--rule);
+  background:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:22px;font-weight:300;
+  color:var(--teal);margin:0 auto 1.25rem;
+  transition:all 0.3s;
+}
+.how-step:hover .how-step-num{background:var(--teal);color:white;border-color:var(--teal);box-shadow:0 8px 24px rgba(15,122,90,0.2)}
+.how-step-name{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:6px}
+.how-step-desc{font-size:12px;color:var(--ink-dim);line-height:1.6}
+
+/* ── ABOUT ── */
+.about{
+  padding:7rem 3rem;
+  background:var(--ink);
+  position:relative;overflow:hidden;
+}
+.about::before{
+  content:'';position:absolute;
+  top:-30%;right:-10%;
+  width:60vw;height:60vw;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(15,122,90,0.12) 0%,transparent 65%);
+  pointer-events:none;
+}
+.about-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;position:relative;z-index:1}
+.about-eyebrow{font-size:11px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--teal-bright);margin-bottom:1.25rem;display:flex;align-items:center;gap:8px}
+.about-eyebrow::before{content:'';width:24px;height:1px;background:var(--teal-bright)}
+.about-title{font-family:var(--serif);font-size:clamp(36px,4vw,52px);font-weight:300;color:white;line-height:1.1;letter-spacing:-0.02em;margin-bottom:1.5rem}
+.about-title em{font-style:italic;color:var(--teal-bright)}
+.about-body{font-size:15px;font-weight:300;color:rgba(255,255,255,0.6);line-height:1.9;margin-bottom:2rem}
+.about-quote{
+  padding:1.25rem 1.5rem;
+  border-left:2px solid var(--teal-bright);
+  background:rgba(255,255,255,0.04);
+  border-radius:0 8px 8px 0;
+}
+.about-quote p{font-family:var(--serif);font-size:18px;font-weight:300;font-style:italic;color:rgba(255,255,255,0.85);line-height:1.55}
+.about-right{display:flex;flex-direction:column;gap:1rem}
+.about-card{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:12px;padding:1.25rem;
+  transition:all 0.3s;
+}
+.about-card:hover{background:rgba(255,255,255,0.07);border-color:rgba(15,122,90,0.3)}
+.about-card-label{font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--teal-bright);margin-bottom:6px}
+.about-card-text{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.65}
+
+/* ── CONTACT ── */
+.contact{padding:7rem 3rem;background:var(--off)}
+.contact-inner{max-width:700px;margin:0 auto;text-align:center}
+.contact-title{font-family:var(--serif);font-size:clamp(36px,5vw,56px);font-weight:300;color:var(--ink);letter-spacing:-0.02em;line-height:1.1;margin-bottom:1.25rem}
+.contact-title em{font-style:italic;color:var(--teal)}
+.contact-sub{font-size:15px;font-weight:300;color:var(--ink-light);line-height:1.8;margin-bottom:3rem}
+.contact-form{display:flex;flex-direction:column;gap:1rem;text-align:left}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.cf-field{}
+.cf-label{font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px;display:block}
+.cf-input,.cf-textarea{
+  width:100%;padding:12px 14px;
+  border-radius:8px;border:1px solid var(--rule);
+  background:var(--white);
+  font-family:var(--sans);font-size:14px;color:var(--ink);
+  outline:none;transition:border-color 0.2s;
+}
+.cf-input:focus,.cf-textarea:focus{border-color:var(--teal)}
+.cf-input::placeholder,.cf-textarea::placeholder{color:var(--ink-dim)}
+.cf-textarea{resize:vertical;min-height:120px;line-height:1.6}
+.cf-submit{
+  padding:14px 28px;border-radius:7px;
+  background:var(--teal);color:white;
+  font-size:14px;font-weight:500;
+  font-family:var(--sans);border:none;cursor:pointer;
+  transition:all 0.25s;width:100%;margin-top:0.5rem;
+}
+.cf-submit:hover{background:var(--ink);transform:translateY(-1px)}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--ink);
+  padding:2.5rem 3rem;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-brand{font-family:var(--serif);font-size:18px;font-weight:300;color:rgba(255,255,255,0.5)}
+.footer-brand span{font-style:italic;color:var(--teal-bright)}
+.footer-note{font-size:12px;color:rgba(255,255,255,0.25)}
+
+
+/* ── FLOATING NUMBERS ── */
+.hero-numbers{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.fn-particle{
+  position:absolute;
+  font-family:var(--serif);
+  font-weight:300;
+  color:var(--teal);
+  opacity:0;
+  user-select:none;
+  animation:floatDrift linear infinite;
+}
+@keyframes floatDrift{
+  0%{opacity:0;transform:translateY(0) rotate(var(--rot-start))}
+  10%{opacity:var(--op)}
+  85%{opacity:var(--op)}
+  100%{opacity:0;transform:translateY(var(--drift-y)) translateX(var(--drift-x)) rotate(var(--rot-end))}
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.hero-left{animation:fadeUp 0.9s ease both}
+.hero-right{animation:fadeUp 0.9s ease 0.15s both}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ── MOBILE ── */
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem}
+  nav.scrolled{padding:0.75rem 1.5rem}
+  .nav-links{display:none}
+  .hero{padding:6rem 1.5rem 4rem}
+  .hero-inner{grid-template-columns:1fr;gap:3rem}
+  .hero-right{display:none}
+  .services,.how,.about,.contact{padding:4rem 1.5rem}
+  .section-sub{margin-bottom:2.5rem}
+  .svc-switcher{grid-template-columns:1fr}
+  .svc-nav{border-right:none;border-bottom:1px solid var(--rule);display:flex;overflow-x:auto}
+  .svc-nav-item{border-left:none;border-bottom:3px solid transparent;white-space:nowrap;border-bottom-color:transparent}
+  .svc-nav-item.active{border-left:none;border-bottom-color:var(--teal)}
+  .how-grid{grid-template-columns:1fr 1fr;gap:2rem}
+  .how-grid::before{display:none}
+  .about-inner{grid-template-columns:1fr}
+  .contact-inner{text-align:left}
+  .cf-row{grid-template-columns:1fr}
+  footer{padding:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-brand">
+    <div class="nav-mark">Z</div>
+    <div class="nav-name">Zen <span>Noggin</span></div>
+  </div>
+  <div class="nav-links">
+    <a href="#services" class="nav-link">Services</a>
+    <a href="#how" class="nav-link">How it works</a>
+    <a href="#about" class="nav-link">About</a>
+    <a href="#contact" class="nav-cta">Get in touch</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-numbers" id="hero-numbers"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <p class="hero-eyebrow">Financial Operations · Logistics & Startups</p>
+      <h1 class="hero-title">
+        Clarity<br>
+        in the<br>
+        <em>numbers.</em>
+      </h1>
+      <p class="hero-sub">Fractional treasury and AP oversight that brings order, visibility, and confidence to your financial operations — without the overhead of a full-time hire.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary">Work with us <span>→</span></a>
+        <a href="#services" class="btn-ghost">See what we do</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num">10+</div>
+          <div class="hero-stat-label">Years in<br>treasury operations</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">2</div>
+          <div class="hero-stat-label">Verticals —<br>Logistics & Startups</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">∞</div>
+          <div class="hero-stat-label">Expertise<br>on demand</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-card">
+        <p class="hc-label">Our services</p>
+        <div class="hc-service-list">
+          <div class="hc-service active" onclick="setHeroService(this)">
+            <div class="hc-svc-dot"></div>
+            <span class="hc-svc-name">Fractional Treasury</span>
+            <span class="hc-svc-arrow">→</span>
+          </div>
+          <div class="hc-service" onclick="setHeroService(this)">
+            <div class="hc-svc-dot"></div>
+            <span class="hc-svc-name">AP Oversight</span>
+            <span class="hc-svc-arrow">→</span>
+          </div>
+          <div class="hc-service" onclick="setHeroService(this)">
+            <div class="hc-svc-dot"></div>
+            <span class="hc-svc-name">Financial Operations</span>
+            <span class="hc-svc-arrow">→</span>
+          </div>
+          <div class="hc-service" onclick="setHeroService(this)">
+            <div class="hc-svc-dot"></div>
+            <span class="hc-svc-name">Audit Readiness</span>
+            <span class="hc-svc-arrow">→</span>
+          </div>
+          <div class="hc-service" onclick="setHeroService(this)">
+            <div class="hc-svc-dot"></div>
+            <span class="hc-svc-name">Startup Financial Infrastructure</span>
+            <span class="hc-svc-arrow">→</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-accent"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services reveal" id="services">
+  <div class="section-inner">
+    <p class="section-eyebrow">What we do</p>
+    <h2 class="section-title">Expert oversight.<br><em>On your terms.</em></h2>
+    <p class="section-sub">Five service areas. Each one designed to give you the financial expertise you need without the cost or commitment of a full-time hire.</p>
+
+    <div class="svc-switcher">
+      <div class="svc-nav">
+        <div class="svc-nav-item active" onclick="switchService(0,this)"><div class="svc-nav-dot"></div>Fractional Treasury</div>
+        <div class="svc-nav-item" onclick="switchService(1,this)"><div class="svc-nav-dot"></div>AP Oversight</div>
+        <div class="svc-nav-item" onclick="switchService(2,this)"><div class="svc-nav-dot"></div>Financial Operations</div>
+        <div class="svc-nav-item" onclick="switchService(3,this)"><div class="svc-nav-dot"></div>Audit Readiness</div>
+        <div class="svc-nav-item" onclick="switchService(4,this)"><div class="svc-nav-dot"></div>Startup Infrastructure</div>
+      </div>
+      <div class="svc-panels">
+
+        <div class="svc-panel active">
+          <p class="svc-panel-tag">Service 01</p>
+          <h3 class="svc-panel-title">Fractional Treasury</h3>
+          <p class="svc-panel-desc">Senior treasury expertise embedded into your operations — managing cash, banking relationships, and liquidity strategy without the full-time cost. You get the depth of a seasoned treasury professional exactly when you need it.</p>
+          <p class="svc-sub-label">What this covers</p>
+          <div class="svc-sub-list">
+            <div class="svc-sub-item">Cash flow management</div>
+            <div class="svc-sub-item">Banking relationships</div>
+            <div class="svc-sub-item">Liquidity planning</div>
+            <div class="svc-sub-item">Treasury operations</div>
+            <div class="svc-sub-item">Risk management</div>
+            <div class="svc-sub-item">Investment oversight</div>
+          </div>
+          <a href="#contact" class="svc-cta">Talk to us about this →</a>
+        </div>
+
+        <div class="svc-panel">
+          <p class="svc-panel-tag">Service 02</p>
+          <h3 class="svc-panel-title">AP Oversight</h3>
+          <p class="svc-panel-desc">Accounts payable management that brings discipline, accuracy, and control to your payment operations. From vendor relationships to reconciliation — your AP runs cleanly and predictably.</p>
+          <p class="svc-sub-label">What this covers</p>
+          <div class="svc-sub-list">
+            <div class="svc-sub-item">Vendor management</div>
+            <div class="svc-sub-item">Payment controls</div>
+            <div class="svc-sub-item">Invoice processing</div>
+            <div class="svc-sub-item">Reconciliation</div>
+            <div class="svc-sub-item">Process improvement</div>
+            <div class="svc-sub-item">Policy development</div>
+          </div>
+          <a href="#contact" class="svc-cta">Talk to us about this →</a>
+        </div>
+
+        <div class="svc-panel">
+          <p class="svc-panel-tag">Service 03</p>
+          <h3 class="svc-panel-title">Financial Operations</h3>
+          <p class="svc-panel-desc">End-to-end financial infrastructure design and oversight. We build the systems, reporting, and controls that give you a clear and current picture of how your business is performing — and where it is going.</p>
+          <p class="svc-sub-label">What this covers</p>
+          <div class="svc-sub-list">
+            <div class="svc-sub-item">Financial infrastructure</div>
+            <div class="svc-sub-item">Reporting systems</div>
+            <div class="svc-sub-item">Process design</div>
+            <div class="svc-sub-item">Internal controls</div>
+            <div class="svc-sub-item">Month-end close</div>
+            <div class="svc-sub-item">KPI dashboards</div>
+          </div>
+          <a href="#contact" class="svc-cta">Talk to us about this →</a>
+        </div>
+
+        <div class="svc-panel">
+          <p class="svc-panel-tag">Service 04</p>
+          <h3 class="svc-panel-title">Audit Readiness</h3>
+          <p class="svc-panel-desc">Preparation and documentation that makes audits straightforward rather than stressful. Whether you are facing an annual audit, investor due diligence, or a regulatory review — we make sure you are ready.</p>
+          <p class="svc-sub-label">What this covers</p>
+          <div class="svc-sub-list">
+            <div class="svc-sub-item">Audit preparation</div>
+            <div class="svc-sub-item">Documentation review</div>
+            <div class="svc-sub-item">Compliance frameworks</div>
+            <div class="svc-sub-item">Control testing</div>
+            <div class="svc-sub-item">Gap remediation</div>
+            <div class="svc-sub-item">Investor readiness</div>
+          </div>
+          <a href="#contact" class="svc-cta">Talk to us about this →</a>
+        </div>
+
+        <div class="svc-panel">
+          <p class="svc-panel-tag">Service 05</p>
+          <h3 class="svc-panel-title">Startup Financial Infrastructure</h3>
+          <p class="svc-panel-desc">The financial foundation your startup needs to grow with confidence. Clean books, investor-ready financials, and the operational infrastructure that makes scaling possible — built from the ground up.</p>
+          <p class="svc-sub-label">What this covers</p>
+          <div class="svc-sub-list">
+            <div class="svc-sub-item">Clean books setup</div>
+            <div class="svc-sub-item">Investor-ready financials</div>
+            <div class="svc-sub-item">Financial operations</div>
+            <div class="svc-sub-item">Budgeting and forecasting</div>
+            <div class="svc-sub-item">Fundraising support</div>
+            <div class="svc-sub-item">Finance team hiring</div>
+          </div>
+          <a href="#contact" class="svc-cta">Talk to us about this →</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how reveal" id="how">
+  <div class="section-inner">
+    <p class="section-eyebrow">The process</p>
+    <h2 class="section-title">Simple.<br><em>By design.</em></h2>
+    <p class="section-sub">Five steps from first conversation to embedded expertise. No long onboarding. No unnecessary complexity.</p>
+    <div class="how-grid">
+      <div class="how-step">
+        <div class="how-step-num">01</div>
+        <p class="how-step-name">Diagnose</p>
+        <p class="how-step-desc">We understand your situation before recommending anything.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">02</div>
+        <p class="how-step-name">Map</p>
+        <p class="how-step-desc">We audit what exists — what works, what is missing, what is broken.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">03</div>
+        <p class="how-step-name">Build</p>
+        <p class="how-step-desc">We assemble the right specialist team for your specific engagement.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">04</div>
+        <p class="how-step-name">Insight</p>
+        <p class="how-step-desc">We surface what was underneath and deliver clear recommendations.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">05</div>
+        <p class="how-step-name">Guidebook</p>
+        <p class="how-step-desc">You leave with a permanent SOP vault — infrastructure you own.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about reveal" id="about">
+  <div class="about-inner">
+    <div>
+      <p class="about-eyebrow">About Nicole Thomas</p>
+      <h2 class="about-title">The expertise<br>behind <em>Zen Noggin.</em></h2>
+      <p class="about-body">Nicole Thomas brings over a decade of treasury and financial operations experience to logistics companies and growth-stage startups. She has seen how financial clarity — or the lack of it — shapes every decision a business makes.</p>
+      <p class="about-body">Zen Noggin was built on a simple belief: expert financial oversight should not require a full-time hire. The right expertise, embedded at the right time, changes outcomes.</p>
+      <div class="about-quote">
+        <p>"Clarity in the numbers gives leadership the confidence to move. That is what we build."</p>
+      </div>
+    </div>
+    <div class="about-right">
+      <div class="about-card">
+        <p class="about-card-label">Logistics</p>
+        <p class="about-card-text">Deep experience in logistics financial operations — cash management, AP complexity, carrier relationships, and the operational demands unique to the industry.</p>
+      </div>
+      <div class="about-card">
+        <p class="about-card-label">Startups</p>
+        <p class="about-card-text">Built the financial infrastructure for growth-stage companies from the ground up. Investor-ready, audit-ready, and built to scale.</p>
+      </div>
+      <div class="about-card">
+        <p class="about-card-label">The approach</p>
+        <p class="about-card-text">Every engagement starts with understanding before advising. The Zen Noggin methodology — Diagnose, Map, Build, Insight, Guidebook — is built around your specific situation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact reveal" id="contact">
+  <div class="contact-inner">
+    <h2 class="contact-title">Ready to bring<br><em>clarity</em> to your numbers?</h2>
+    <p class="contact-sub">Tell us about your situation. We will respond within one business day with an honest assessment of how we can help.</p>
+    <div class="contact-form">
+      <div class="cf-row">
+        <div class="cf-field">
+          <label class="cf-label">Your name</label>
+          <input class="cf-input" type="text" placeholder="First and last name"/>
+        </div>
+        <div class="cf-field">
+          <label class="cf-label">Company</label>
+          <input class="cf-input" type="text" placeholder="Company name"/>
+        </div>
+      </div>
+      <div class="cf-field">
+        <label class="cf-label">Email</label>
+        <input class="cf-input" type="email" placeholder="your@email.com"/>
+      </div>
+      <div class="cf-field">
+        <label class="cf-label">What are you dealing with?</label>
+        <textarea class="cf-textarea" placeholder="Tell us about your financial operations situation — what is working, what is not, and what you are trying to solve."></textarea>
+      </div>
+      <button class="cf-submit" onclick="this.textContent='Message sent ✓';this.style.background='var(--green)';setTimeout(()=>{this.textContent='Send message';this.style.background=''},3000)">Send message</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Zen <span>Noggin</span></div>
+  <div class="footer-note">© 2026 Zen Noggin · Financial Operations · zennoggin.com</div>
+</footer>
+
+<script>
+// FLOATING NUMBERS
+(function(){
+  const particles = [
+    '$', '€', '%', '∑', '÷', '×', '±',
+    '14.2', '98%', '$2.4M', '0.8%', 'APR',
+    '∞', '42', '$', 'Q4', 'YTD', '3.7%',
+    '$18K', 'ROI', 'EBIT', '12%', '$500',
+    '÷', '∑', '€', '99.1%', '$1M', 'CF'
+  ];
+  const container = document.getElementById('hero-numbers');
+  const count = 28;
+
+  for(let i=0;i<count;i++){
+    const el = document.createElement('span');
+    el.className = 'fn-particle';
+    el.textContent = particles[i % particles.length];
+
+    const size = 18 + Math.random() * 20;
+    const x = Math.random() * 100;
+    const startY = 10 + Math.random() * 80;
+    const driftY = (Math.random() > 0.5 ? -1 : 1) * (30 + Math.random() * 60);
+    const driftX = (Math.random() > 0.5 ? -1 : 1) * (10 + Math.random() * 30);
+    const duration = 12 + Math.random() * 20;
+    const delay = Math.random() * -20;
+    const op = 0.06 + Math.random() * 0.06;
+    const rotStart = (Math.random() - 0.5) * 20;
+    const rotEnd = rotStart + (Math.random() - 0.5) * 15;
+
+    el.style.cssText = `
+      left:${x}%;
+      top:${startY}%;
+      font-size:${size}px;
+      --drift-y:${driftY}px;
+      --drift-x:${driftX}px;
+      --op:${op};
+      --rot-start:${rotStart}deg;
+      --rot-end:${rotEnd}deg;
+      animation-duration:${duration}s;
+      animation-delay:${delay}s;
+    `;
+    container.appendChild(el);
+  }
+})();
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+});
+
+// HERO SERVICE LIST
+function setHeroService(el){
+  document.querySelectorAll('.hc-service').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// SERVICE SWITCHER
+function switchService(idx,navEl){
+  document.querySelectorAll('.svc-nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.svc-panel').forEach(p=>p.classList.remove('active'));
+  navEl.classList.add('active');
+  document.querySelectorAll('.svc-panel')[idx].classList.add('active');
+}
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
